@@ -2,8 +2,15 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Reddit Stats" />
+  <meta name="theme-color" content="#070c16" />
   <title>u/mrab888 — Reddit Analytics &amp; Customer Messages</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
@@ -27,6 +34,13 @@
         <button id="btn-log-post" class="btn btn-secondary">+ Log Live Reddit Post</button>
       </div>
     </header>
+
+    <div id="ios-install-banner" class="ios-banner hidden">
+      <div>
+        <strong>Install on your iPhone 14:</strong> Tap Safari's <strong>Share</strong> button (↑) and choose <strong>Add to Home Screen</strong> for the full-screen app icon.
+      </div>
+      <button id="btn-dismiss-ios" class="close-btn" aria-label="Dismiss">✕</button>
+    </div>
 
     <div id="toast" class="toast hidden" role="status"></div>
 

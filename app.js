@@ -487,5 +487,25 @@
     }
   });
 
+  // Register Service Worker for iPhone 14 Home Screen offline app support
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.register('./sw.js').catch(() => {});
+  }
+
+  // Show one-time iPhone install tip when opened in iOS Safari (hides once added to Home Screen)
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone = window.navigator.standalone === true || window.matchMedia('(display-mode: standalone)').matches;
+  const iosBanner = document.getElementById('ios-install-banner');
+  if (iosBanner && isIos && !isStandalone && !localStorage.getItem('mrab888_ios_banner_dismissed')) {
+    iosBanner.classList.remove('hidden');
+  }
+  const dismissBtn = document.getElementById('btn-dismiss-ios');
+  if (dismissBtn) {
+    dismissBtn.addEventListener('click', () => {
+      iosBanner.classList.add('hidden');
+      try { localStorage.setItem('mrab888_ios_banner_dismissed', '1'); } catch {}
+    });
+  }
+
   loadInitialState().catch(() => showToast('Could not load dashboard data.'));
 })();
