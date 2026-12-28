@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>u/mrab888 — Reddit Analytics &amp; Customer Messages</title>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="container">
+    <!-- Top Bar -->
+    <header class="header">
+      <div class="brand">
+        <div class="logo" aria-hidden="true">M</div>
+        <div>
+          <h1>Reddit Analytics &amp; Messages</h1>
+          <p class="sub">
+            Account:
+            <a href="https://www.reddit.com/user/mrab888/" target="_blank" rel="noopener noreferrer">u/mrab888</a>
+            <span class="dot">•</span>
+            <span id="mode-label">Live Tracker</span>
+          </p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="btn-add-message" class="btn btn-primary">+ Add Customer Message</button>
+        <button id="btn-log-post" class="btn btn-secondary">+ Log Live Reddit Post</button>
+      </div>
+    </header>
+
+    <div id="toast" class="toast hidden" role="status"></div>
+
+    <!-- 4 Big Simple Analytics Numbers -->
+    <section class="stats-grid" aria-label="Analytics Summary">
+      <div class="stat-card">
+        <div class="stat-label">Live Reddit Posts</div>
+        <div id="stat-published" class="stat-num blue">0</div>
+        <div id="stat-drafts-note" class="stat-sub">10 ready drafts</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Total Responses</div>
+        <div id="stat-responses" class="stat-num">0</div>
+        <div id="stat-resp-breakdown" class="stat-sub">0 comments · 0 DMs</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Customer Leads</div>
+        <div id="stat-leads" class="stat-num green">0</div>
+        <div class="stat-sub">Interested clients</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Response Rate</div>
+        <div id="stat-rate" class="stat-num cyan">0%</div>
+        <div class="stat-sub">Replies per live post</div>
+      </div>
+    </section>
+
+    <!-- Main 2-Column Content: Customer Messages (left, primary) + Simple Analytics Chart (right) -->
+    <section class="main-grid">
+      <!-- Customer Messages & Responses -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Customer Messages &amp; Responses</h2>
+            <p class="muted">Every comment, $bid, and DM from potential clients in one place.</p>
+          </div>
+          <div class="filter-row" id="msg-filters">
+            <button class="chip active" data-msg-filter="all">All</button>
+            <button class="chip" data-msg-filter="dm">DMs</button>
+            <button class="chip" data-msg-filter="comment">Comments</button>
+            <button class="chip" data-msg-filter="qualified">Leads</button>
+          </div>
+        </div>
+        <div id="messages-list" class="messages-list"></div>
+      </div>
+
+      <!-- Simple Analytics Visual -->
+      <div class="card">
+        <div class="card-head">
+          <div>
+            <h2>Analytics Overview</h2>
+            <p class="muted">Simple breakdown of your posts and client inquiries.</p>
+          </div>
+        </div>
+
+        <div class="chart-section">
+          <div class="chart-title">Outreach Funnel</div>
+          <div id="funnel-chart" class="bars"></div>
+        </div>
+
+        <div class="chart-section" style="margin-top: 22px;">
+          <div class="chart-title">Where Responses Come From</div>
+          <div id="channel-chart" class="bars"></div>
+        </div>
+
+        <div class="sync-box">
+          <div class="sync-title">Backup / Sync Across Devices</div>
+          <p class="muted-sm">Export or import your data file anytime to keep phone &amp; laptop in sync.</p>
+          <div class="btn-row" style="margin-top: 8px;">
+            <button id="btn-export-json" class="btn btn-ghost btn-sm">Download Backup</button>
+            <label class="btn btn-ghost btn-sm" style="cursor:pointer;">
+              Import Backup
+              <input id="input-import-json" type="file" accept="application/json" hidden />
+            </label>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Clean Posts & Links Table -->
+    <section class="card" style="margin-top: 20px;">
+      <div class="card-head">
+        <div>
+          <h2>Your 10 Reddit Posts</h2>
+          <p class="muted">Click any post to read it, copy it, or see its live Reddit link and replies.</p>
+        </div>
+        <div class="filter-row" id="post-filters">
+          <button class="chip active" data-post-filter="all">All (10)</button>
+          <button class="chip" data-post-filter="published">Live</button>
+          <button class="chip" data-post-filter="draft">Ready</button>
+        </div>
+      </div>
+      <div class="table-wrap">
+        <table class="table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Topic &amp; Title</th>
+              <th>Subreddit</th>
+              <th>Status</th>
+              <th>Date</th>
+              <th>Replies</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="posts-tbody"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: Add Customer Message / Response -->
+  <div id="modal-message" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Add Customer Message / Response</h3>
+        <button class="close-btn" data-close="modal-message" aria-label="Close">✕</button>
+      </div>
+      <form id="form-message" class="modal-body">
+        <label class="field">
+          <span>From Reddit User</span>
+          <input type="text" id="m-author" placeholder="u/clientname" required />
+        </label>
+        <div class="two-fields">
+          <label class="field">
+            <span>Type</span>
+            <select id="m-channel">
+              <option value="dm">Customer DM</option>
+              <option value="comment">Post Comment</option>
+              <option value="bid">$bid Comment</option>
+            </select>
+          </label>
+          <label class="field">
+            <span>Status</span>
+            <select id="m-status">
+              <option value="new">New</option>
+              <option value="replied">Replied</option>
+              <option value="qualified">Qualified Lead</option>
+              <option value="won">Won Client</option>
+              <option value="closed">Closed</option>
+            </select>
+          </label>
+        </div>
+        <label class="field">
+          <span>Which Reddit Post?</span>
+          <select id="m-post"></select>
+        </label>
+        <label class="field">
+          <span>Customer Message</span>
+          <textarea id="m-text" rows="4" placeholder="Paste or summarize what the customer said..." required></textarea>
+        </label>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="modal-message">Cancel</button>
+          <button type="submit" class="btn btn-primary">Save Message</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: Log Live Reddit Post URL -->
+  <div id="modal-live-post" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3>Save Live Reddit Post Link</h3>
+        <button class="close-btn" data-close="modal-live-post" aria-label="Close">✕</button>
+      </div>
+      <form id="form-live-post" class="modal-body">
+        <label class="field">
+          <span>Select Post</span>
+          <select id="lp-post"></select>
+        </label>
+        <label class="field">
+          <span>Live Reddit Link</span>
+          <input type="url" id="lp-url" placeholder="https://www.reddit.com/r/CreatorServices/comments/..." required />
+        </label>
+        <div class="modal-foot">
+          <button type="button" class="btn btn-ghost" data-close="modal-live-post">Cancel</button>
+          <button type="submit" class="btn btn-primary">Mark as Live</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: View Post Text -->
+  <div id="modal-view-post" class="modal-bg hidden" role="dialog" aria-modal="true">
+    <div class="modal">
+      <div class="modal-head">
+        <h3 id="vp-heading">Post Preview</h3>
+        <button class="close-btn" data-close="modal-view-post" aria-label="Close">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="vp-meta" class="vp-meta"></div>
+        <div id="vp-title" class="vp-title"></div>
+        <pre id="vp-body" class="vp-body"></pre>
+        <div class="modal-foot">
+          <button type="button" id="btn-vp-copy" class="btn btn-secondary">Copy Text</button>
+          <a id="btn-vp-reddit" href="#" target="_blank" rel="noopener noreferrer" class="btn btn-primary">Open on Reddit ↗</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="./app.js"></script>
+</body>
+</html>
